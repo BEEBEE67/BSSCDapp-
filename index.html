@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSSC Blockchain Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://unpkg.com/feather-icons"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+  <custom-navbar></custom-navbar>
+  <div id="vanta-bg" class="fixed inset-0 -z-10 opacity-10"></div>
+  <custom-particles></custom-particles>
+<main class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="text-center mb-16">
+      <h1 class="text-5xl font-bold mb-4 gradient-text animate__animated animate__fadeIn">
+        BSSC Blockchain Explorer
+      </h1>
+<p class="text-lg text-gray-400">Interact with the BSSC blockchain network</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50 shadow-lg">
+        <div class="flex items-center mb-4">
+          <i data-feather="hash" class="text-cyan-400 mr-2"></i>
+          <h2 class="text-xl font-semibold">Network Info</h2>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <p class="text-sm text-gray-400">Network</p>
+            <p class="font-mono">BSSC</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-400">RPC URL</p>
+            <p class="font-mono text-sm break-all">https://bssc-rpc.bssc.live/</p>
+          </div>
+          <button id="refresh-block" class="btn-primary w-full mt-4">
+            <i data-feather="refresh-cw" class="inline mr-2 w-4 h-4"></i> Get Latest Block
+          </button>
+          <div class="mt-4">
+            <p class="text-sm text-gray-400">Latest Block</p>
+            <p id="block-number" class="font-mono">—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50 shadow-lg">
+        <div class="flex items-center mb-4">
+          <i data-feather="dollar-sign" class="text-cyan-400 mr-2"></i>
+          <h2 class="text-xl font-semibold">Address Balance</h2>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label for="address-input" class="text-sm text-gray-400">BSSC Address</label>
+            <input id="address-input" type="text" placeholder="0x..." 
+                   class="input-field">
+          </div>
+          <button id="get-balance" class="btn-primary w-full">
+            <i data-feather="search" class="inline mr-2 w-4 h-4"></i> Get Balance
+          </button>
+          <div class="mt-4">
+            <p class="text-sm text-gray-400">Balance</p>
+            <p id="balance-result" class="font-mono">—</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50 shadow-lg mb-8">
+      <div class="flex items-center mb-4">
+        <i data-feather="wallet" class="text-cyan-400 mr-2"></i>
+        <h2 class="text-xl font-semibold">Wallet Connection</h2>
+      </div>
+      <div class="space-y-4">
+        <button id="connect-wallet" class="btn-primary w-full">
+          <i data-feather="user" class="inline mr-2 w-4 h-4"></i> Connect Wallet
+        </button>
+        <div>
+          <p class="text-sm text-gray-400">Connected Address</p>
+          <p id="wallet-address" class="font-mono text-sm break-all">Not connected</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-400">Wallet Balance</p>
+          <p id="wallet-balance" class="font-mono">—</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="send-tx" class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50 shadow-lg hidden">
+      <div class="flex items-center mb-4">
+        <i data-feather="send" class="text-cyan-400 mr-2"></i>
+        <h2 class="text-xl font-semibold">Send Transaction</h2>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label for="tx-to" class="text-sm text-gray-400">Recipient Address</label>
+          <input id="tx-to" type="text" placeholder="0x..." class="input-field">
+        </div>
+        <div>
+          <label for="tx-amount" class="text-sm text-gray-400">Amount (BSSC)</label>
+          <input id="tx-amount" type="text" placeholder="0.1" class="input-field">
+        </div>
+        <button id="send-button" class="btn-primary w-full">
+          <i data-feather="send" class="inline mr-2 w-4 h-4"></i> Send BSSC
+        </button>
+        <div>
+          <p id="tx-status" class="text-sm font-mono">—</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <custom-footer></custom-footer>
+  <script src="components/navbar.js"></script>
+  <script src="components/particles.js"></script>
+<script src="components/footer.js"></script>
+  <script src="script.js"></script>
+  <script>
+    feather.replace();
+    VANTA.GLOBE({
+      el: "#vanta-bg",
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.00,
+      minWidth: 200.00,
+      scale: 1.00,
+      scaleMobile: 1.00,
+      color: 0x0dcaf0,
+      backgroundColor: 0x111827
+    });
+  </script>
+</body>
+</html>
